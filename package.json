@@ -16,7 +16,18 @@
     "monitor": "python -m http.server 8080 --directory monitoring",
     "emergency:stop": "echo 'Emergency stop: Set CIRCUIT_BREAKER=true in environment'",
     "backtest": "echo 'Backtesting feature coming soon'",
-    "optimize": "echo 'Parameter optimization coming soon'"
+    "optimize": "echo 'Parameter optimization coming soon'",
+    "production:test": "node scripts/start-production-test.js",
+    "test:preflight": "node scripts/start-production-test.js --preflight-only",
+    "production:recover": "node scripts/start-production-test.js --recover",
+    "railway:start": "node scripts/railway-start.js",
+    "railway:deploy": "node scripts/railway-deploy.js",
+    "railway:guide": "node scripts/simple-railway-deploy.js",
+    "railway:up": "railway up",
+    "railway:logs": "railway logs",
+    "railway:vars": "railway variables",
+    "railway:status": "railway status",
+    "railway:down": "railway down"
   },
   "dependencies": {
     "axios": "^1.6.0",

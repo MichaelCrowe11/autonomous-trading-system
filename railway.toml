@@ -1,0 +1,68 @@
+# Railway.app Configuration
+# Production deployment for autonomous trading system
+
+[build]
+builder = "nixpacks"
+buildCommand = """
+  npm ci --production && \
+  cd wallet-integration && npm install --production || true && cd .. && \
+  cd next-gen-ui && npm install || true && cd ..
+"""
+
+[deploy]
+startCommand = "npm run railway:start"
+healthcheckPath = "/api/health"
+healthcheckTimeout = 30
+restartPolicyType = "always"
+region = "us-east"
+
+[[services]]
+name = "trading-system"
+source = "."
+
+  [[services.ports]]
+  port = 8080
+  targetPort = 8080
+
+  [[services.domains]]
+  domain = "${RAILWAY_STATIC_URL}"
+
+  [services.healthcheck]
+  type = "http"
+  path = "/api/health"
+  interval = 30
+  timeout = 10
+  retries = 3
+
+[env]
+NODE_ENV = "production"
+PORT = "8080"
+
+# Production settings
+PRODUCTION_MODE = "true"
+TEST_MODE = "false"
+INITIAL_CAPITAL = "60"
+
+# Features
+ENABLE_LIVE_TRADING = "true"
+ENABLE_WALLET_TRADING = "true"
+ENABLE_AI_INSIGHTS = "true"
+ENABLE_ADVANCED_CHARTS = "true"
+UI_MODE = "next-gen"
+
+# Trading configuration
+MAX_DRAWDOWN = "0.05"
+MAX_POSITION_SIZE = "0.10"
+MAX_DAILY_LOSS = "0.03"
+MAX_OPEN_POSITIONS = "3"
+MIN_CONFIDENCE = "0.75"
+
+# Circuit breaker
+CIRCUIT_BREAKER_ENABLED = "true"
+MAX_FAILURES = "3"
+COOLDOWN_PERIOD = "1800000"
+
+# Monitoring
+ENABLE_MONITORING = "true"
+MONITORING_PORT = "3001"
+LOG_LEVEL = "info"

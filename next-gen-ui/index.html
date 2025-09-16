@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Trading | AI-Powered Autonomous System</title>
+
+    <!-- Design System Fonts -->
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@900,700,500,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+    <!-- Core Styles -->
+    <link rel="stylesheet" href="styles/design-system.css">
+    <link rel="stylesheet" href="styles/animations.css">
+
+    <!-- Chart Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+
+    <!-- Real-time Data -->
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+<body class="bg-primary text-primary">
+    <!-- Quantum Loading State -->
+    <div id="quantum-loader" class="quantum-loader">
+        <div class="quantum-particles">
+            <span></span><span></span><span></span>
+        </div>
+        <p class="loading-text">Initializing Neural Networks...</p>
+    </div>
+
+    <!-- Main Application -->
+    <div id="app" class="opacity-0 transition-opacity duration-500">
+
+        <!-- Navigation Header -->
+        <header class="glass-morphism fixed top-0 w-full z-50 h-16">
+            <nav class="container mx-auto px-6 h-full flex items-center justify-between">
+                <div class="flex items-center space-x-8">
+                    <!-- Logo -->
+                    <div class="flex items-center space-x-3">
+                        <div class="nexus-logo">
+                            <svg width="32" height="32" viewBox="0 0 32 32" class="animate-float">
+                                <defs>
+                                    <linearGradient id="nexus-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#667EEA;stop-opacity:1" />
+                                        <stop offset="100%" style="stop-color:#764BA2;stop-opacity:1" />
+                                    </linearGradient>
+                                </defs>
+                                <path d="M16 2L2 12l14 10 14-10L16 2z" fill="url(#nexus-gradient)" opacity="0.9"/>
+                                <path d="M16 22v8l14-10v-8L16 22z" fill="url(#nexus-gradient)" opacity="0.7"/>
+                                <path d="M2 12v8l14 10v-8L2 12z" fill="url(#nexus-gradient)" opacity="0.5"/>
+                            </svg>
+                        </div>
+                        <span class="text-xl font-satoshi font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
+                            Nexus Trading
+                        </span>
+                    </div>
+
+                    <!-- Navigation Links -->
+                    <div class="hidden md:flex items-center space-x-6">
+                        <a href="#dashboard" class="nav-link active">Dashboard</a>
+                        <a href="#analytics" class="nav-link">Analytics</a>
+                        <a href="#positions" class="nav-link">Positions</a>
+                        <a href="#ai-insights" class="nav-link">AI Insights</a>
+                    </div>
+                </div>
+
+                <!-- Status & Controls -->
+                <div class="flex items-center space-x-6">
+                    <!-- Connection Status -->
+                    <div class="flex items-center space-x-2">
+                        <div class="pulse-dot bg-green-500"></div>
+                        <span class="text-sm text-neutral-400">Live</span>
+                    </div>
+
+                    <!-- Account Balance -->
+                    <div class="flex flex-col items-end">
+                        <span class="text-xs text-neutral-400">Portfolio Value</span>
+                        <span class="text-lg font-mono font-semibold" id="portfolio-value">$60.00</span>
+                    </div>
+
+                    <!-- Theme Toggle -->
+                    <button id="theme-toggle" class="theme-toggle">
+                        <svg class="sun-icon" width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0z"/>
+                        </svg>
+                        <svg class="moon-icon hidden" width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>
+                        </svg>
+                    </button>
+                </div>
+            </nav>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="pt-20 pb-8 min-h-screen">
+            <div class="container mx-auto px-6">
+
+                <!-- Performance Metrics Row -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+                    <!-- Metric Card: P&L -->
+                    <div class="metric-card glass-morphism">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <p class="text-xs text-neutral-400 uppercase tracking-wider">24h P&L</p>
+                                <p class="text-2xl font-bold font-mono mt-1" id="daily-pnl">
+                                    <span class="text-green-400">+$2.43</span>
+                                </p>
+                                <p class="text-xs text-neutral-500 mt-1">+4.05%</p>
+                            </div>
+                            <div class="trend-indicator positive">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M7 14l5-5 5 5z"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Metric Card: Win Rate -->
+                    <div class="metric-card glass-morphism">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <p class="text-xs text-neutral-400 uppercase tracking-wider">Win Rate</p>
+                                <p class="text-2xl font-bold font-mono mt-1">73.5%</p>
+                                <p class="text-xs text-neutral-500 mt-1">17 of 23 trades</p>
+                            </div>
+                            <div class="circular-progress" data-percentage="73.5">
+                                <svg width="40" height="40">
+                                    <circle cx="20" cy="20" r="18" stroke="#374151" stroke-width="3" fill="none"/>
+                                    <circle cx="20" cy="20" r="18" stroke="#10B981" stroke-width="3" fill="none"
+                                            stroke-dasharray="113" stroke-dashoffset="30" stroke-linecap="round"
+                                            transform="rotate(-90 20 20)"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Metric Card: Sharpe Ratio -->
+                    <div class="metric-card glass-morphism">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <p class="text-xs text-neutral-400 uppercase tracking-wider">Sharpe Ratio</p>
+                                <p class="text-2xl font-bold font-mono mt-1">2.14</p>
+                                <p class="text-xs text-neutral-500 mt-1">Risk-adjusted</p>
+                            </div>
+                            <div class="risk-meter">
+                                <div class="risk-bar">
+                                    <div class="risk-fill" style="width: 71%"></div>
+                                </div>
+                                <span class="text-xs text-green-400 mt-1">Optimal</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Metric Card: Active Positions -->
+                    <div class="metric-card glass-morphism">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <p class="text-xs text-neutral-400 uppercase tracking-wider">Active Positions</p>
+                                <p class="text-2xl font-bold font-mono mt-1">1 / 3</p>
+                                <p class="text-xs text-neutral-500 mt-1">$6.00 deployed</p>
+                            </div>
+                            <div class="position-indicator">
+                                <div class="position-dot active"></div>
+                                <div class="position-dot"></div>
+                                <div class="position-dot"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Trading Interface -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                    <!-- Chart Area (2 cols) -->
+                    <div class="lg:col-span-2">
+                        <div class="glass-morphism rounded-xl p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h2 class="text-lg font-semibold">BTC/USDT</h2>
+                                <div class="flex items-center space-x-2">
+                                    <button class="timeframe-btn active">1H</button>
+                                    <button class="timeframe-btn">4H</button>
+                                    <button class="timeframe-btn">1D</button>
+                                    <button class="timeframe-btn">1W</button>
+                                </div>
+                            </div>
+
+                            <!-- TradingView Chart Container -->
+                            <div id="chart-container" class="h-96 rounded-lg bg-black/20">
+                                <!-- Chart will be injected here -->
+                            </div>
+
+                            <!-- Chart Controls -->
+                            <div class="flex items-center justify-between mt-4">
+                                <div class="flex items-center space-x-4">
+                                    <label class="flex items-center space-x-2">
+                                        <input type="checkbox" class="form-checkbox" checked>
+                                        <span class="text-sm">Volume</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2">
+                                        <input type="checkbox" class="form-checkbox">
+                                        <span class="text-sm">RSI</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2">
+                                        <input type="checkbox" class="form-checkbox">
+                                        <span class="text-sm">MACD</span>
+                                    </label>
+                                </div>
+                                <button class="text-sm text-indigo-400 hover:text-indigo-300">
+                                    Full Screen →
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- AI Analysis Panel -->
+                        <div class="glass-morphism rounded-xl p-6 mt-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h2 class="text-lg font-semibold flex items-center">
+                                    <span class="mr-2">🤖</span>
+                                    XAI Grok Analysis
+                                </h2>
+                                <div class="confidence-badge high">
+                                    Confidence: 87%
+                                </div>
+                            </div>
+
+                            <div class="ai-insight-panel">
+                                <div class="insight-message">
+                                    <p class="text-sm text-neutral-300 leading-relaxed">
+                                        <strong>Current Analysis:</strong> BTC showing bullish divergence on 4H timeframe.
+                                        RSI oversold bounce confirmed with volume spike. Entry point identified at $91,245
+                                        with stop loss at $90,800. Target: $93,500 (2.47% upside).
+                                    </p>
+                                </div>
+
+                                <div class="grid grid-cols-3 gap-4 mt-4">
+                                    <div class="insight-metric">
+                                        <span class="text-xs text-neutral-400">Signal Strength</span>
+                                        <div class="strength-bar mt-1">
+                                            <div class="strength-fill" style="width: 87%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="insight-metric">
+                                        <span class="text-xs text-neutral-400">Risk Level</span>
+                                        <span class="text-sm font-semibold text-yellow-400">Medium</span>
+                                    </div>
+                                    <div class="insight-metric">
+                                        <span class="text-xs text-neutral-400">Time Horizon</span>
+                                        <span class="text-sm font-semibold">4-8 hours</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Side Panel -->
+                    <div class="space-y-6">
+                        <!-- Order Book -->
+                        <div class="glass-morphism rounded-xl p-6">
+                            <h3 class="text-lg font-semibold mb-4">Order Book</h3>
+
+                            <div class="order-book">
+                                <!-- Asks -->
+                                <div class="asks mb-2">
+                                    <div class="order-row">
+                                        <span class="price text-red-400">91,325.50</span>
+                                        <span class="amount">0.2341</span>
+                                        <div class="depth-bar sell" style="width: 45%"></div>
+                                    </div>
+                                    <div class="order-row">
+                                        <span class="price text-red-400">91,324.00</span>
+                                        <span class="amount">0.5123</span>
+                                        <div class="depth-bar sell" style="width: 67%"></div>
+                                    </div>
+                                    <div class="order-row">
+                                        <span class="price text-red-400">91,322.50</span>
+                                        <span class="amount">0.8901</span>
+                                        <div class="depth-bar sell" style="width: 89%"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Current Price -->
+                                <div class="current-price-divider">
+                                    <span class="text-lg font-bold font-mono">91,320.00</span>
+                                    <span class="text-xs text-green-400">+1.23%</span>
+                                </div>
+
+                                <!-- Bids -->
+                                <div class="bids mt-2">
+                                    <div class="order-row">
+                                        <span class="price text-green-400">91,318.50</span>
+                                        <span class="amount">0.7654</span>
+                                        <div class="depth-bar buy" style="width: 76%"></div>
+                                    </div>
+                                    <div class="order-row">
+                                        <span class="price text-green-400">91,317.00</span>
+                                        <span class="amount">0.4321</span>
+                                        <div class="depth-bar buy" style="width: 43%"></div>
+                                    </div>
+                                    <div class="order-row">
+                                        <span class="price text-green-400">91,315.50</span>
+                                        <span class="amount">0.9876</span>
+                                        <div class="depth-bar buy" style="width: 98%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Active Position -->
+                        <div class="glass-morphism rounded-xl p-6">
+                            <h3 class="text-lg font-semibold mb-4">Active Position</h3>
+
+                            <div class="position-card">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-sm font-medium">BTC/USDT</span>
+                                    <span class="position-badge long">LONG</span>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3 text-sm">
+                                    <div>
+                                        <span class="text-neutral-400">Entry</span>
+                                        <p class="font-mono font-semibold">$91,245.00</p>
+                                    </div>
+                                    <div>
+                                        <span class="text-neutral-400">Current</span>
+                                        <p class="font-mono font-semibold">$91,320.00</p>
+                                    </div>
+                                    <div>
+                                        <span class="text-neutral-400">P&L</span>
+                                        <p class="font-mono font-semibold text-green-400">+$0.24</p>
+                                    </div>
+                                    <div>
+                                        <span class="text-neutral-400">ROI</span>
+                                        <p class="font-mono font-semibold text-green-400">+4.0%</p>
+                                    </div>
+                                </div>
+
+                                <div class="mt-4 pt-4 border-t border-neutral-700">
+                                    <div class="flex items-center justify-between text-xs">
+                                        <span class="text-neutral-400">Stop Loss</span>
+                                        <span class="font-mono text-red-400">$90,800.00</span>
+                                    </div>
+                                    <div class="flex items-center justify-between text-xs mt-2">
+                                        <span class="text-neutral-400">Take Profit</span>
+                                        <span class="font-mono text-green-400">$93,500.00</span>
+                                    </div>
+                                </div>
+
+                                <button class="w-full mt-4 py-2 bg-red-500/20 text-red-400 rounded-lg hover:bg-red-500/30 transition-colors">
+                                    Close Position
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="glass-morphism rounded-xl p-6">
+                            <h3 class="text-lg font-semibold mb-4">Quick Actions</h3>
+
+                            <div class="space-y-3">
+                                <button class="action-btn primary w-full">
+                                    <span>🚀</span> Deploy More Capital
+                                </button>
+                                <button class="action-btn secondary w-full">
+                                    <span>⚡</span> Adjust Risk Parameters
+                                </button>
+                                <button class="action-btn warning w-full">
+                                    <span>🛑</span> Emergency Stop All
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Historical Performance -->
+                <div class="glass-morphism rounded-xl p-6 mt-6">
+                    <h2 class="text-lg font-semibold mb-4">Performance History</h2>
+
+                    <div class="performance-chart">
+                        <canvas id="performance-chart" height="80"></canvas>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-4 mt-6 pt-6 border-t border-neutral-700">
+                        <div class="text-center">
+                            <p class="text-xs text-neutral-400">Total Trades</p>
+                            <p class="text-xl font-bold font-mono mt-1">147</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-xs text-neutral-400">Avg. Daily Return</p>
+                            <p class="text-xl font-bold font-mono mt-1 text-green-400">+1.2%</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-xs text-neutral-400">Max Drawdown</p>
+                            <p class="text-xl font-bold font-mono mt-1 text-yellow-400">-3.1%</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-xs text-neutral-400">Sortino Ratio</p>
+                            <p class="text-xl font-bold font-mono mt-1">3.42</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Core JavaScript -->
+    <script src="js/app.js" type="module"></script>
+    <script src="js/websocket.js" type="module"></script>
+    <script src="js/charts.js" type="module"></script>
+    <script src="js/xai-integration.js" type="module"></script>
+</body>
+</html>

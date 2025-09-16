@@ -1,0 +1,82 @@
+{
+  "$schema": "https://railway.app/railway.schema.json",
+  "build": {
+    "builder": "NIXPACKS",
+    "buildCommand": "npm install && cd wallet-integration && npm install || true && cd ../next-gen-ui && npm install || true && cd ..",
+    "watchPatterns": [
+      "src/**",
+      "next-gen-ui/**",
+      "wallet-integration/**"
+    ]
+  },
+  "deploy": {
+    "numReplicas": 1,
+    "startCommand": "npm run railway:start",
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 3,
+    "healthcheckPath": "/api/health",
+    "healthcheckTimeout": 10
+  },
+  "services": [
+    {
+      "name": "trading-engine",
+      "source": ".",
+      "builder": "nixpacks",
+      "startCommand": "node src/index.js",
+      "healthcheckPath": "/api/health",
+      "domains": [
+        "${{RAILWAY_STATIC_URL}}"
+      ],
+      "envVars": {
+        "NODE_ENV": "production",
+        "PORT": "${{PORT}}",
+        "PRODUCTION_MODE": "true",
+        "ENABLE_LIVE_TRADING": "true"
+      }
+    },
+    {
+      "name": "monitoring-server",
+      "source": ".",
+      "builder": "nixpacks",
+      "startCommand": "node src/monitoring-server.js",
+      "healthcheckPath": "/api/health",
+      "port": 3001,
+      "envVars": {
+        "MONITORING_PORT": "3001"
+      }
+    },
+    {
+      "name": "web-ui",
+      "source": ".",
+      "builder": "nixpacks",
+      "buildCommand": "npm install",
+      "startCommand": "npx http-server next-gen-ui -p ${{PORT}}",
+      "healthcheckPath": "/",
+      "domains": [
+        "${{RAILWAY_STATIC_URL}}"
+      ]
+    }
+  ],
+  "environments": {
+    "production": {
+      "envVars": {
+        "NODE_ENV": "production",
+        "TEST_MODE": "false",
+        "INITIAL_CAPITAL": "60",
+        "ENABLE_LIVE_TRADING": "true",
+        "UI_MODE": "next-gen",
+        "ENABLE_WALLET_TRADING": "true",
+        "ENABLE_AI_INSIGHTS": "true",
+        "ENABLE_ADVANCED_CHARTS": "true"
+      }
+    },
+    "staging": {
+      "envVars": {
+        "NODE_ENV": "staging",
+        "TEST_MODE": "true",
+        "INITIAL_CAPITAL": "1000",
+        "ENABLE_LIVE_TRADING": "false"
+      }
+    }
+  }
+}

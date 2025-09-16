@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wallet Connection Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wallet-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .wallet-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .wallet-header h1 {
+            font-size: 28px;
+            color: #1a202c;
+            margin-bottom: 10px;
+        }
+
+        .wallet-header p {
+            color: #718096;
+            font-size: 16px;
+        }
+
+        .wallet-options {
+            display: grid;
+            gap: 16px;
+        }
+
+        .wallet-button {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .wallet-button:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.1);
+        }
+
+        .wallet-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .wallet-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .wallet-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .wallet-description {
+            font-size: 14px;
+            color: #718096;
+            margin-top: 4px;
+        }
+
+        .wallet-badge {
+            padding: 6px 12px;
+            background: #edf2f7;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .wallet-badge.popular {
+            background: #667eea;
+            color: white;
+        }
+
+        .connected-wallet {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .connected-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .connected-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #48bb78;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .address {
+            font-family: monospace;
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .balance-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .balance-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .balance-label {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-bottom: 4px;
+        }
+
+        .balance-value {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .action-btn {
+            padding: 12px;
+            background: white;
+            color: #667eea;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .action-btn.disconnect {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .network-selector {
+            margin-top: 24px;
+        }
+
+        .network-selector select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e2e8f0;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 16px;
+            display: none;
+        }
+
+        .error-message.active {
+            display: block;
+        }
+
+        .trading-panel {
+            margin-top: 24px;
+            padding: 24px;
+            background: #f7fafc;
+            border-radius: 16px;
+        }
+
+        .trading-panel h3 {
+            margin-bottom: 20px;
+            color: #2d3748;
+        }
+
+        .swap-inputs {
+            display: grid;
+            gap: 16px;
+        }
+
+        .swap-input {
+            background: white;
+            padding: 16px;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .swap-input label {
+            display: block;
+            font-size: 14px;
+            color: #718096;
+            margin-bottom: 8px;
+        }
+
+        .swap-input input {
+            width: 100%;
+            padding: 8px;
+            border: none;
+            font-size: 24px;
+            font-weight: 600;
+            outline: none;
+        }
+
+        .swap-arrow {
+            text-align: center;
+            font-size: 24px;
+            color: #667eea;
+            margin: 8px 0;
+        }
+
+        .swap-button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .swap-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .swap-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="wallet-container">
+        <!-- Wallet Selection -->
+        <div id="wallet-selection">
+            <div class="wallet-header">
+                <h1>Connect Your Wallet</h1>
+                <p>Choose your preferred wallet to start trading</p>
+            </div>
+
+            <div class="wallet-options">
+                <!-- MetaMask -->
+                <div class="wallet-button" onclick="connectWallet('metamask')">
+                    <div class="wallet-info">
+                        <div class="wallet-icon" style="background: #f6851b;">
+                            🦊
+                        </div>
+                        <div>
+                            <div class="wallet-name">MetaMask</div>
+                            <div class="wallet-description">Browser extension wallet</div>
+                        </div>
+                    </div>
+                    <span class="wallet-badge popular">Popular</span>
+                </div>
+
+                <!-- WalletConnect -->
+                <div class="wallet-button" onclick="connectWallet('walletconnect')">
+                    <div class="wallet-info">
+                        <div class="wallet-icon" style="background: #3b99fc;">
+                            📱
+                        </div>
+                        <div>
+                            <div class="wallet-name">WalletConnect</div>
+                            <div class="wallet-description">Mobile wallet connection</div>
+                        </div>
+                    </div>
+                    <span class="wallet-badge">Mobile</span>
+                </div>
+
+                <!-- Coinbase Wallet -->
+                <div class="wallet-button" onclick="connectWallet('coinbase')">
+                    <div class="wallet-info">
+                        <div class="wallet-icon" style="background: #0052ff;">
+                            💰
+                        </div>
+                        <div>
+                            <div class="wallet-name">Coinbase Wallet</div>
+                            <div class="wallet-description">Coinbase mobile & extension</div>
+                        </div>
+                    </div>
+                    <span class="wallet-badge">Exchange</span>
+                </div>
+
+                <!-- Binance Wallet -->
+                <div class="wallet-button" onclick="connectWallet('binance')">
+                    <div class="wallet-info">
+                        <div class="wallet-icon" style="background: #f3ba2f;">
+                            🔶
+                        </div>
+                        <div>
+                            <div class="wallet-name">Binance Wallet</div>
+                            <div class="wallet-description">Binance Chain Wallet</div>
+                        </div>
+                    </div>
+                    <span class="wallet-badge">BSC</span>
+                </div>
+
+                <!-- Hardware Wallet -->
+                <div class="wallet-button" onclick="connectWallet('ledger')">
+                    <div class="wallet-info">
+                        <div class="wallet-icon" style="background: #000000;">
+                            🔐
+                        </div>
+                        <div>
+                            <div class="wallet-name">Hardware Wallet</div>
+                            <div class="wallet-description">Ledger or Trezor</div>
+                        </div>
+                    </div>
+                    <span class="wallet-badge">Secure</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Connected Wallet View -->
+        <div id="connected-view" style="display: none;">
+            <div class="connected-wallet">
+                <div class="connected-header">
+                    <div class="connected-status">
+                        <div class="status-dot"></div>
+                        <span>Connected</span>
+                    </div>
+                    <span id="wallet-type">MetaMask</span>
+                </div>
+
+                <div class="address" id="wallet-address">0x...</div>
+
+                <div class="balance-grid">
+                    <div class="balance-item">
+                        <div class="balance-label">Balance</div>
+                        <div class="balance-value" id="eth-balance">0.00 ETH</div>
+                    </div>
+                    <div class="balance-item">
+                        <div class="balance-label">Network</div>
+                        <div class="balance-value" id="network-name">Ethereum</div>
+                    </div>
+                    <div class="balance-item">
+                        <div class="balance-label">USDT</div>
+                        <div class="balance-value" id="usdt-balance">0.00</div>
+                    </div>
+                    <div class="balance-item">
+                        <div class="balance-label">USDC</div>
+                        <div class="balance-value" id="usdc-balance">0.00</div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="action-btn" onclick="refreshBalance()">Refresh</button>
+                    <button class="action-btn disconnect" onclick="disconnectWallet()">Disconnect</button>
+                </div>
+            </div>
+
+            <!-- Network Selector -->
+            <div class="network-selector">
+                <select id="network-select" onchange="switchNetwork(this.value)">
+                    <option value="1">Ethereum Mainnet</option>
+                    <option value="56">Binance Smart Chain</option>
+                    <option value="137">Polygon</option>
+                    <option value="42161">Arbitrum</option>
+                    <option value="10">Optimism</option>
+                    <option value="43114">Avalanche</option>
+                    <option value="250">Fantom</option>
+                    <option value="8453">Base</option>
+                </select>
+            </div>
+
+            <!-- Trading Panel -->
+            <div class="trading-panel">
+                <h3>Quick Swap</h3>
+
+                <div class="swap-inputs">
+                    <div class="swap-input">
+                        <label>From</label>
+                        <input type="number" id="swap-from-amount" placeholder="0.0">
+                        <select id="swap-from-token">
+                            <option value="ETH">ETH</option>
+                            <option value="USDT">USDT</option>
+                            <option value="USDC">USDC</option>
+                            <option value="WBTC">WBTC</option>
+                        </select>
+                    </div>
+
+                    <div class="swap-arrow">↓</div>
+
+                    <div class="swap-input">
+                        <label>To (estimated)</label>
+                        <input type="number" id="swap-to-amount" placeholder="0.0" readonly>
+                        <select id="swap-to-token">
+                            <option value="USDT">USDT</option>
+                            <option value="USDC">USDC</option>
+                            <option value="ETH">ETH</option>
+                            <option value="WBTC">WBTC</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="swap-button" onclick="executeSwap()">
+                    Swap Tokens
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Connecting to wallet...</p>
+        </div>
+
+        <!-- Error Message -->
+        <div id="error" class="error-message"></div>
+    </div>
+
+    <!-- Include wallet connector -->
+    <script type="module">
+        import WalletConnector from './wallet-connector.js';
+
+        const connector = new WalletConnector();
+
+        // Make functions available globally
+        window.connectWallet = async (type) => {
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const selection = document.getElementById('wallet-selection');
+            const connected = document.getElementById('connected-view');
+
+            loading.classList.add('active');
+            error.classList.remove('active');
+
+            try {
+                let result;
+                switch(type) {
+                    case 'metamask':
+                        result = await connector.connectMetaMask();
+                        break;
+                    case 'walletconnect':
+                        result = await connector.connectWalletConnect();
+                        break;
+                    case 'coinbase':
+                        result = await connector.connectCoinbaseWallet();
+                        break;
+                    case 'binance':
+                        result = await connector.connectBinanceWallet();
+                        break;
+                    case 'ledger':
+                        result = await connector.connectHardwareWallet('ledger');
+                        break;
+                }
+
+                // Update UI
+                document.getElementById('wallet-type').textContent = result.walletType;
+                document.getElementById('wallet-address').textContent =
+                    result.address.slice(0, 6) + '...' + result.address.slice(-4);
+                document.getElementById('eth-balance').textContent =
+                    parseFloat(result.balance).toFixed(4) + ' ETH';
+                document.getElementById('network-name').textContent = result.network;
+
+                // Update token balances
+                if (result.tokenBalances) {
+                    document.getElementById('usdt-balance').textContent =
+                        parseFloat(result.tokenBalances.USDT?.balance || 0).toFixed(2);
+                    document.getElementById('usdc-balance').textContent =
+                        parseFloat(result.tokenBalances.USDC?.balance || 0).toFixed(2);
+                }
+
+                selection.style.display = 'none';
+                connected.style.display = 'block';
+
+            } catch (err) {
+                error.textContent = err.message;
+                error.classList.add('active');
+            } finally {
+                loading.classList.remove('active');
+            }
+        };
+
+        window.disconnectWallet = async () => {
+            await connector.disconnect();
+            document.getElementById('wallet-selection').style.display = 'block';
+            document.getElementById('connected-view').style.display = 'none';
+        };
+
+        window.refreshBalance = async () => {
+            await connector.updateBalance();
+            const info = connector.getConnectionInfo();
+            document.getElementById('eth-balance').textContent =
+                parseFloat(info.balance).toFixed(4) + ' ETH';
+
+            if (info.tokenBalances) {
+                document.getElementById('usdt-balance').textContent =
+                    parseFloat(info.tokenBalances.USDT?.balance || 0).toFixed(2);
+                document.getElementById('usdc-balance').textContent =
+                    parseFloat(info.tokenBalances.USDC?.balance || 0).toFixed(2);
+            }
+        };
+
+        window.switchNetwork = async (chainId) => {
+            try {
+                await connector.switchNetwork(parseInt(chainId));
+                await refreshBalance();
+            } catch (err) {
+                const error = document.getElementById('error');
+                error.textContent = 'Failed to switch network: ' + err.message;
+                error.classList.add('active');
+            }
+        };
+
+        window.executeSwap = async () => {
+            const fromToken = document.getElementById('swap-from-token').value;
+            const toToken = document.getElementById('swap-to-token').value;
+            const amount = document.getElementById('swap-from-amount').value;
+
+            if (!amount || amount <= 0) {
+                alert('Please enter an amount');
+                return;
+            }
+
+            try {
+                const receipt = await connector.executeSwap({
+                    fromToken,
+                    toToken,
+                    amount,
+                    dex: 'uniswap'
+                });
+
+                alert('Swap successful! Transaction: ' + receipt.transactionHash);
+                await refreshBalance();
+
+            } catch (err) {
+                const error = document.getElementById('error');
+                error.textContent = 'Swap failed: ' + err.message;
+                error.classList.add('active');
+            }
+        };
+
+        // Listen for wallet events
+        window.addEventListener('walletConnected', (e) => {
+            console.log('Wallet connected:', e.detail);
+        });
+
+        window.addEventListener('transactionSuccess', (e) => {
+            console.log('Transaction successful:', e.detail);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+# Fly.io Configuration for Autonomous Trading System
+
+app = "crypto-trading-bot-14904"
+primary_region = "iad"  # US East (closest to exchanges)
+kill_signal = "SIGINT"
+kill_timeout = "5s"
+
+[build]
+  dockerfile = "Dockerfile.production"
+
+[env]
+  NODE_ENV = "production"
+  PRODUCTION_TEST = "true"
+  INITIAL_CAPITAL = "60"
+  MAX_POSITIONS = "1"
+  CONFIG_FILE = "production-test.config.js"
+  PORT = "8080"
+  MONITORING_PORT = "3001"
+
+[[services]]
+  protocol = "tcp"
+  internal_port = 8080
+  auto_stop_machines = false  # Keep running 24/7
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[services.ports]]
+    port = 80
+    handlers = ["http"]
+
+  [[services.ports]]
+    port = 443
+    handlers = ["tls", "http"]
+
+  [[services.http_checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+    method = "GET"
+    path = "/api/health"
+
+[[services]]
+  protocol = "tcp"
+  internal_port = 3001
+
+  [[services.ports]]
+    port = 3001
+    handlers = ["http"]
+
+[checks]
+  [checks.trading]
+    grace_period = "30s"
+    interval = "60s"
+    method = "get"
+    path = "/api/health"
+    port = 8080
+    timeout = "10s"
+    type = "http"
+
+[metrics]
+  port = 9091
+  path = "/metrics"

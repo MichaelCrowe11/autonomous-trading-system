@@ -1,6 +1,6 @@
 import express from 'express';
 import http from 'http';
-import WebSocket from 'ws';
+import { WebSocketServer } from 'ws';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { MonitoringSystem } from './modules/monitoringSystem.js';
@@ -13,7 +13,7 @@ class MonitoringServer {
         this.config = { ...defaultConfig, ...config };
         this.app = express();
         this.server = http.createServer(this.app);
-        this.wss = new WebSocket.Server({ server: this.server });
+        this.wss = new WebSocketServer({ server: this.server });
 
         // Initialize monitoring system
         this.monitor = new MonitoringSystem(this.config);
@@ -242,7 +242,7 @@ class MonitoringServer {
 
 // Start server if run directly
 if (import.meta.url === `file://${process.argv[1]}`) {
-    const port = process.env.MONITORING_PORT || 8080;
+    const port = process.env.PORT || process.env.MONITORING_PORT || 8080;
     const server = new MonitoringServer();
     server.start(port);
 

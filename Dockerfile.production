@@ -1,0 +1,105 @@
+# Production Dockerfile - Complete Trading System
+FROM node:18-alpine AS builder
+
+# Install build dependencies
+RUN apk add --no-cache python3 py3-pip git
+
+WORKDIR /app
+
+# Copy all package files
+COPY package*.json ./
+COPY wallet-integration/package*.json ./wallet-integration/
+COPY next-gen-ui/package*.json ./next-gen-ui/
+
+# Install all dependencies
+RUN npm ci --production
+RUN cd wallet-integration && npm install --production || true
+RUN cd next-gen-ui && npm install || true
+
+# Copy application code
+COPY . .
+
+# Build frontend assets
+RUN cd next-gen-ui && npm run build 2>/dev/null || true
+RUN cd wallet-integration && npm run build 2>/dev/null || true
+
+# Production stage
+FROM node:18-alpine
+
+RUN apk add --no-cache python3 py3-pip nginx supervisor
+
+WORKDIR /app
+
+# Copy built application
+COPY --from=builder /app .
+
+# Create necessary directories
+RUN mkdir -p /app/logs /app/data /app/monitoring/public /etc/supervisor/conf.d
+
+# Nginx configuration
+RUN echo 'server { \
+    listen 8080; \
+    server_name _; \
+    \
+    location / { \
+        root /app/next-gen-ui; \
+        try_files $uri $uri/ /index.html; \
+    } \
+    \
+    location /api { \
+        proxy_pass http://localhost:3001; \
+        proxy_http_version 1.1; \
+        proxy_set_header Upgrade $http_upgrade; \
+        proxy_set_header Connection "upgrade"; \
+    } \
+    \
+    location /ws { \
+        proxy_pass http://localhost:3001; \
+        proxy_http_version 1.1; \
+        proxy_set_header Upgrade $http_upgrade; \
+        proxy_set_header Connection "upgrade"; \
+    } \
+    \
+    location /wallet { \
+        alias /app/wallet-integration; \
+        try_files $uri $uri/ /wallet-ui.html; \
+    } \
+}' > /etc/nginx/http.d/default.conf
+
+# Supervisor configuration
+RUN echo '[supervisord] \n\
+nodaemon=true \n\
+\n\
+[program:nginx] \n\
+command=nginx -g "daemon off;" \n\
+autostart=true \n\
+autorestart=true \n\
+stdout_logfile=/app/logs/nginx.log \n\
+stderr_logfile=/app/logs/nginx.error.log \n\
+\n\
+[program:monitoring] \n\
+command=node src/monitoring-server.js \n\
+directory=/app \n\
+autostart=true \n\
+autorestart=true \n\
+stdout_logfile=/app/logs/monitoring.log \n\
+stderr_logfile=/app/logs/monitoring.error.log \n\
+environment=PORT="3001" \n\
+\n\
+[program:trading] \n\
+command=node src/index.js \n\
+directory=/app \n\
+autostart=true \n\
+autorestart=true \n\
+stdout_logfile=/app/logs/trading.log \n\
+stderr_logfile=/app/logs/trading.error.log \n\
+' > /etc/supervisor/conf.d/app.conf
+
+# Health check endpoint
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD wget --no-verbose --tries=1 --spider http://localhost:8080/api/health || exit 1
+
+EXPOSE 8080
+
+# Start all services
+CMD ["supervisord", "-c", "/etc/supervisord.conf"]

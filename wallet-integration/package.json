@@ -1,0 +1,28 @@
+{
+  "name": "crypto-wallet-integration",
+  "version": "1.0.0",
+  "description": "Universal crypto wallet connector with DEX trading support",
+  "main": "wallet-connector.js",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "ethers": "^5.7.2",
+    "@walletconnect/web3-provider": "^1.8.0",
+    "@coinbase/wallet-sdk": "^3.7.1",
+    "@ledgerhq/hw-transport-webusb": "^6.27.19",
+    "@ledgerhq/hw-app-eth": "^6.34.8",
+    "@uniswap/v3-sdk": "^3.10.0",
+    "@uniswap/sdk-core": "^4.0.7",
+    "@0x/protocol-utils": "^1.12.1",
+    "web3": "^4.2.2",
+    "buffer": "^6.0.3"
+  },
+  "devDependencies": {
+    "vite": "^4.5.0",
+    "@vitejs/plugin-react": "^4.1.0"
+  }
+}
